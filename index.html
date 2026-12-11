@@ -4,199 +4,251 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Virtual Space 3.0</title>
+<title>Virtual Space 4.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#030611;color:white;font-family:Arial;overflow:hidden}
-#world{position:fixed;inset:0;z-index:0;touch-action:none}
-header{position:fixed;top:20px;left:20px;right:20px;z-index:5;
-display:flex;justify-content:space-between;pointer-events:none}
-.logo{font-size:17px;letter-spacing:3px;font-weight:bold}
-.status{font-size:11px;color:#73e5ff}
-.panel{position:fixed;z-index:4;width:190px;padding:14px;
-background:#152b48c9;border:1px solid #65caff;
-border-radius:13px;backdrop-filter:blur(12px);
-box-shadow:0 0 25px #2c9cff33;touch-action:none}
-.panel h3{color:#8be4ff;font-size:14px;margin:0 0 10px}
-.panel p{font-size:12px;color:#d4eaff}
-#p1{left:5%;top:27%}
-#p2{right:5%;top:48%}
-.controls{position:fixed;bottom:20px;left:50%;
-transform:translateX(-50%);z-index:6;display:flex;gap:7px}
-button{padding:12px;background:#142a48;color:white;
-border:1px solid #5796cb;border-radius:10px}
-.hint{position:fixed;bottom:82px;left:0;right:0;
-text-align:center;color:#9cb8d7;font-size:11px;z-index:3}
+body{margin:0;background:#030713;color:white;font-family:Arial;overflow:hidden}
+#world{position:fixed;inset:0;touch-action:none}
+header{position:fixed;top:18px;left:18px;right:18px;
+display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.logo{font-size:16px;letter-spacing:3px;font-weight:bold}
+.status{font-size:10px;color:#75eaff}
+.toolbar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+display:flex;gap:6px;padding:9px;background:#101c32eF;
+border:1px solid #47739b;border-radius:15px;z-index:10;
+max-width:97%;overflow-x:auto}
+button{background:#1b3150;color:white;border:1px solid #527da5;
+border-radius:9px;padding:11px 12px;white-space:nowrap;font-size:12px}
+button:active{background:#3978a8}
+.hint{position:fixed;bottom:76px;left:0;right:0;text-align:center;
+font-size:10px;color:#8eafd0;z-index:3;pointer-events:none}
+#info{position:fixed;top:55px;left:18px;color:#82cfff;
+font-size:10px;z-index:5;pointer-events:none}
 </style>
 </head>
 <body>
-
 <div id="world"></div>
-
 <header>
 <div class="logo">VIRTUAL SPACE</div>
-<div class="status">● 3D ENGINE ONLINE</div>
+<div class="status">● SPATIAL GLASS 4.0</div>
 </header>
-
-<div class="panel" id="p1">
-<h3>SPATIAL CORE</h3>
-<p>Three dimensional environment active.</p>
-<p>Engine: WebGL / Three.js</p>
-</div>
-
-<div class="panel" id="p2">
-<h3>DISPLAY 02</h3>
-<p>Welcome to your virtual world.</p>
-<p>Spatial system ready.</p>
-</div>
-
-<div class="hint">DRAG TO ROTATE THE WORLD</div>
-
-<div class="controls">
-<button onclick="addObject()">＋ Object</button>
-<button onclick="resetView()">Reset View</button>
-<button onclick="fullScreen()">⛶</button>
+<div id="info">NO PANEL SELECTED</div>
+<div class="hint">DRAG GLASS PANELS TO MOVE THEM</div>
+<div class="toolbar">
+<button onclick="addPanel()">＋ Add</button>
+<button onclick="rotatePanel()">↻ Rotate</button>
+<button onclick="resizePanel(1.12)">＋ Size</button>
+<button onclick="resizePanel(.89)">－ Size</button>
+<button onclick="removePanel()">× Delete</button>
 </div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 
 const root=document.getElementById('world');
-
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030611);
-scene.fog=new THREE.FogExp2(0x030611,0.018);
+scene.background=new THREE.Color(0x030713);
+scene.fog=new THREE.FogExp2(0x030713,.018);
 
-const camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,0.1,1000
-);
-camera.position.set(0,4,12);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+camera.position.set(0,1,12);
+camera.lookAt(0,0,0);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0x9abaff,1.4));
-
-const light=new THREE.PointLight(0x31aaff,35,35);
-light.position.set(0,6,3);
+scene.add(new THREE.AmbientLight(0x9acaff,1.8));
+const light=new THREE.PointLight(0x269fff,45,40);
+light.position.set(0,4,5);
 scene.add(light);
 
-const grid=new THREE.GridHelper(100,100,0x1768b4,0x12315b);
-grid.position.y=-2;
+const grid=new THREE.GridHelper(70,70,0x1768a5,0x102c50);
+grid.position.y=-3;
 scene.add(grid);
 
-const core=new THREE.Group();
+const starGeo=new THREE.BufferGeometry();
+const starPos=[];
+for(let i=0;i<1400;i++){
+ starPos.push((Math.random()-.5)*100,
+ (Math.random()-.5)*70,(Math.random()-.5)*80);
+}
+starGeo.setAttribute('position',
+new THREE.Float32BufferAttribute(starPos,3));
+scene.add(new THREE.Points(starGeo,
+new THREE.PointsMaterial({color:0x9acfff,size:.075})));
+
+const core=new THREE.Mesh(
+ new THREE.IcosahedronGeometry(1.1,2),
+ new THREE.MeshStandardMaterial({
+ color:0x168bce,emissive:0x0756aa,
+ emissiveIntensity:1.5,wireframe:true
+ })
+);
+core.position.set(0,0,-5);
 scene.add(core);
 
-const geometry=new THREE.IcosahedronGeometry(1.2,2);
-const material=new THREE.MeshStandardMaterial({
- color:0x167bcb,
- emissive:0x0756aa,
- emissiveIntensity:1.4,
- metalness:.7,
- roughness:.2,
- wireframe:true
-});
+let panels=[];
+let selected=null;
+let counter=0;
 
-const sphere=new THREE.Mesh(geometry,material);
-core.add(sphere);
+function createTexture(title,description){
+ const canvas=document.createElement('canvas');
+ canvas.width=800;canvas.height=500;
+ const c=canvas.getContext('2d');
 
-const ring=new THREE.Mesh(
- new THREE.TorusGeometry(2,.025,8,100),
- new THREE.MeshBasicMaterial({color:0x42caff})
-);
-ring.rotation.x=1.1;
-core.add(ring);
+ c.clearRect(0,0,800,500);
+ c.fillStyle='rgba(13,34,62,0.78)';
+ c.beginPath();
+ c.roundRect(5,5,790,490,30);
+ c.fill();
 
-const starsGeometry=new THREE.BufferGeometry();
-const positions=[];
-for(let i=0;i<1800;i++){
- positions.push(
- (Math.random()-.5)*100,
- (Math.random()-.5)*70,
- (Math.random()-.5)*100
- );
-}
-starsGeometry.setAttribute(
- 'position',new THREE.Float32BufferAttribute(positions,3)
-);
-const stars=new THREE.Points(
- starsGeometry,
- new THREE.PointsMaterial({color:0x9acfff,size:.09})
-);
-scene.add(stars);
+ c.strokeStyle='rgba(112,213,255,.9)';
+ c.lineWidth=4;
+ c.stroke();
 
-const objects=[];
-function addObject(){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(.8,.8,.8),
-  new THREE.MeshStandardMaterial({
-   color:0x20baff,
-   emissive:0x075c9c,
-   wireframe:true
-  })
- );
- mesh.position.set(
-  (Math.random()-.5)*7,
-  Math.random()*3,
-  -2-Math.random()*5
- );
- scene.add(mesh);
- objects.push(mesh);
+ c.fillStyle='#83e2ff';
+ c.font='bold 43px Arial';
+ c.fillText(title,45,100);
+
+ c.fillStyle='#d5eaff';
+ c.font='28px Arial';
+ c.fillText(description,45,170);
+
+ c.fillStyle='rgba(108,190,255,.7)';
+ c.font='20px Arial';
+ c.fillText('VIRTUAL SPACE  /  SPATIAL DISPLAY',45,440);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
 }
 
-for(let i=0;i<5;i++)addObject();
+function addPanel(){
+ counter++;
+ const group=new THREE.Group();
 
+ const texture=createTexture(
+ 'DISPLAY '+counter,
+ 'Your spatial glass window is ready.'
+ );
+
+ const material=new THREE.MeshBasicMaterial({
+ map:texture,transparent:true,side:THREE.DoubleSide,
+ depthWrite:false
+ });
+
+ const plane=new THREE.Mesh(
+ new THREE.PlaneGeometry(3.7,2.3),material
+ );
+ group.add(plane);
+
+ const glow=new THREE.PointLight(0x299eff,2,5);
+ glow.position.set(0,0,.5);
+ group.add(glow);
+
+ group.position.set(
+ (Math.random()-.5)*4,
+ (Math.random()-.5)*2,
+ -2-Math.random()*2
+ );
+
+ group.userData={texture,material,plane};
+ scene.add(group);
+ panels.push(group);
+ selectPanel(group);
+}
+
+function selectPanel(group){
+ selected=group;
+ panels.forEach(p=>{
+ p.userData.material.opacity=p===group?1:.65;
+ });
+ document.getElementById('info').textContent=
+ 'SELECTED: '+(group?'DISPLAY '+panels.indexOf(group)+1:'NONE');
+}
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const dragPlane=new THREE.Plane();
+const intersection=new THREE.Vector3();
 let dragging=false;
-let lastX=0,lastY=0;
-let rotX=0,rotY=0;
+let offset=new THREE.Vector3();
+
+function setPointer(e){
+ const r=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-r.left)/r.width)*2-1;
+ pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+}
 
 renderer.domElement.addEventListener('pointerdown',e=>{
- dragging=true;lastX=e.clientX;lastY=e.clientY;
-});
-window.addEventListener('pointerup',()=>dragging=false);
-window.addEventListener('pointermove',e=>{
- if(!dragging)return;
- rotY+=(e.clientX-lastX)*.005;
- rotX+=(e.clientY-lastY)*.005;
- rotX=Math.max(-1.2,Math.min(1.2,rotX));
- lastX=e.clientX;lastY=e.clientY;
+ setPointer(e);
+ raycaster.setFromCamera(pointer,camera);
+ const meshes=panels.map(p=>p.userData.plane);
+ const hits=raycaster.intersectObjects(meshes,false);
+
+ if(!hits.length){selectPanel(null);return}
+
+ const mesh=hits[0].object;
+ const group=mesh.parent;
+ selectPanel(group);
+ dragging=true;
+
+ dragPlane.setFromNormalAndCoplanarPoint(
+ camera.getWorldDirection(new THREE.Vector3()).negate(),
+ group.position
+ );
+
+ if(raycaster.ray.intersectPlane(dragPlane,intersection)){
+ offset.copy(group.position).sub(intersection);
+ }
+ renderer.domElement.setPointerCapture(e.pointerId);
 });
 
-function resetView(){
- rotX=0;rotY=0;
- camera.position.set(0,4,12);
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!dragging||!selected)return;
+ setPointer(e);
+ raycaster.setFromCamera(pointer,camera);
+ if(raycaster.ray.intersectPlane(dragPlane,intersection)){
+ selected.position.copy(intersection.add(offset));
+ }
+});
+
+renderer.domElement.addEventListener('pointerup',()=>dragging=false);
+renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+
+function rotatePanel(){
+ if(selected)selected.rotation.y+=.18;
 }
-function fullScreen(){
- if(!document.fullscreenElement)
- document.documentElement.requestFullscreen?.();
- else document.exitFullscreen?.();
+function resizePanel(factor){
+ if(selected)selected.scale.multiplyScalar(factor);
 }
-window.addObject=addObject;
-window.resetView=resetView;
-window.fullScreen=fullScreen;
+function removePanel(){
+ if(!selected)return;
+ scene.remove(selected);
+ selected.userData.texture.dispose();
+ selected.userData.material.dispose();
+ panels=panels.filter(p=>p!==selected);
+ selectPanel(null);
+}
+window.addPanel=addPanel;
+window.rotatePanel=rotatePanel;
+window.resizePanel=resizePanel;
+window.removePanel=removePanel;
+
+addPanel();
+addPanel();
 
 function animate(){
  requestAnimationFrame(animate);
- core.rotation.y+=.004;
+ core.rotation.y+=.003;
  core.rotation.x+=.002;
- objects.forEach((o,i)=>{
-  o.rotation.x+=.004;
-  o.rotation.y+=.006;
-  o.position.y+=Math.sin(Date.now()*.001+i)*.0008;
- });
- scene.rotation.x=rotX;
- scene.rotation.y=rotY;
  renderer.render(scene,camera);
 }
 animate();
