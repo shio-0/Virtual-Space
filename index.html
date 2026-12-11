@@ -3,207 +3,209 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtual Space 2.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Virtual Space 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050713;color:white;font-family:Arial;overflow:hidden}
-.space{height:100dvh;width:100vw;position:relative;overflow:hidden;
-background:radial-gradient(ellipse at 50% 85%,#263b70,transparent 55%),#050713}
-.stars{position:absolute;inset:0;opacity:.7;
-background-image:radial-gradient(2px 2px at 20% 30%,white,transparent),
-radial-gradient(2px 2px at 70% 20%,#8abaff,transparent),
-radial-gradient(2px 2px at 80% 70%,white,transparent);
-background-size:180px 180px}
-header{position:absolute;top:18px;left:20px;right:20px;
-display:flex;justify-content:space-between;z-index:30}
-.logo{font-size:18px;font-weight:bold;letter-spacing:3px}
-.clock{color:#8bdcff;font-size:13px}
-.panel{position:absolute;left:10%;top:25%;width:230px;height:170px;
-min-width:160px;min-height:120px;resize:none;
-border:1px solid #68a8dc;border-radius:15px;
-background:linear-gradient(145deg,#263c5bea,#10172bea);
-box-shadow:0 15px 50px #0009,0 0 25px #4a9fff22;
-backdrop-filter:blur(16px);z-index:5;overflow:hidden}
-.bar{height:38px;background:#ffffff12;padding:10px;
-display:flex;justify-content:space-between;align-items:center;
-font-size:12px;letter-spacing:1px;touch-action:none;cursor:grab}
-.content{padding:15px;overflow:auto;height:calc(100% - 38px)}
-.content h2{font-size:17px;color:#8bdcff;margin:0 0 12px}
-.content p{font-size:13px;color:#d3e2f5}
-.close{background:#713b56;color:white;border:0;border-radius:5px}
-.resize{position:absolute;bottom:0;right:0;width:22px;height:22px;
-background:#8bdcff;clip-path:polygon(100% 0,100% 100%,0 100%);
-touch-action:none;cursor:nwse-resize}
-.toolbar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
-display:flex;gap:7px;padding:10px;background:#111b32ed;
-border:1px solid #405579;border-radius:16px;z-index:40;
-max-width:96%;overflow-x:auto}
-button{background:#263b5e;color:white;border:1px solid #506b94;
-border-radius:9px;padding:11px 13px;white-space:nowrap}
-button:active{background:#416ba5}
-.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-text-align:center;opacity:.3;pointer-events:none}
-.center h1{letter-spacing:8px;font-size:25px}
-@media(max-width:500px){
-.panel{width:205px;height:155px}
-.toolbar{gap:5px}
-button{padding:10px 8px;font-size:11px}
-}
+body{margin:0;background:#030611;color:white;font-family:Arial;overflow:hidden}
+#world{position:fixed;inset:0;z-index:0;touch-action:none}
+header{position:fixed;top:20px;left:20px;right:20px;z-index:5;
+display:flex;justify-content:space-between;pointer-events:none}
+.logo{font-size:17px;letter-spacing:3px;font-weight:bold}
+.status{font-size:11px;color:#73e5ff}
+.panel{position:fixed;z-index:4;width:190px;padding:14px;
+background:#152b48c9;border:1px solid #65caff;
+border-radius:13px;backdrop-filter:blur(12px);
+box-shadow:0 0 25px #2c9cff33;touch-action:none}
+.panel h3{color:#8be4ff;font-size:14px;margin:0 0 10px}
+.panel p{font-size:12px;color:#d4eaff}
+#p1{left:5%;top:27%}
+#p2{right:5%;top:48%}
+.controls{position:fixed;bottom:20px;left:50%;
+transform:translateX(-50%);z-index:6;display:flex;gap:7px}
+button{padding:12px;background:#142a48;color:white;
+border:1px solid #5796cb;border-radius:10px}
+.hint{position:fixed;bottom:82px;left:0;right:0;
+text-align:center;color:#9cb8d7;font-size:11px;z-index:3}
 </style>
 </head>
 <body>
-<div class="space" id="space">
-<div class="stars"></div>
+
+<div id="world"></div>
+
 <header>
 <div class="logo">VIRTUAL SPACE</div>
-<div class="clock" id="clock">00:00:00</div>
+<div class="status">● 3D ENGINE ONLINE</div>
 </header>
-<div class="center"><h1>YOUR SPACE</h1><p>SPATIAL ENVIRONMENT 2.0</p></div>
 
-<div class="toolbar">
-<button onclick="addScreen()">＋ Screen</button>
-<button onclick="addNote()">✎ Note</button>
-<button onclick="save()">Save</button>
-<button onclick="resetSpace()">Reset</button>
-<button onclick="full()">⛶</button>
-</div>
+<div class="panel" id="p1">
+<h3>SPATIAL CORE</h3>
+<p>Three dimensional environment active.</p>
+<p>Engine: WebGL / Three.js</p>
 </div>
 
-<script>
-const space=document.getElementById('space');
-let count=0,topZ=10;
+<div class="panel" id="p2">
+<h3>DISPLAY 02</h3>
+<p>Welcome to your virtual world.</p>
+<p>Spatial system ready.</p>
+</div>
 
-function makePanel(title,body,x,y,w=230,h=170){
- count++;
- const p=document.createElement('div');
- p.className='panel';
- p.dataset.id=count;
- p.style.left=x+'%';
- p.style.top=y+'%';
- p.style.width=w+'px';
- p.style.height=h+'px';
- p.style.zIndex=++topZ;
- p.innerHTML=`
- <div class="bar">
- <span>${title}</span>
- <button class="close">×</button>
- </div>
- <div class="content">${body}</div>
- <div class="resize"></div>`;
- space.appendChild(p);
- p.querySelector('.close').onclick=()=>{p.remove();save()};
- enableMove(p);
- return p;
-}
+<div class="hint">DRAG TO ROTATE THE WORLD</div>
 
-function addScreen(){
- const p=makePanel('DISPLAY '+(count+1),
- '<h2>NEW DISPLAY</h2><p>Your virtual screen is ready.</p>',
- 10+Math.random()*30,20+Math.random()*35);
- save();
-}
+<div class="controls">
+<button onclick="addObject()">＋ Object</button>
+<button onclick="resetView()">Reset View</button>
+<button onclick="fullScreen()">⛶</button>
+</div>
 
-function addNote(){
- const p=makePanel('QUICK NOTE',
- '<h2>My Note</h2><textarea placeholder="Write something..." style="width:100%;height:65px;background:#152642;color:white;border:1px solid #7895bd;border-radius:6px"></textarea>',
- 25,25);
- save();
-}
-
-function enableMove(p){
- const bar=p.querySelector('.bar');
- bar.addEventListener('pointerdown',e=>{
- if(e.target.closest('button'))return;
- e.preventDefault();
- p.style.zIndex=++topZ;
- const sx=e.clientX,sy=e.clientY;
- const r=p.getBoundingClientRect();
- const ox=r.left,oy=r.top;
- bar.setPointerCapture(e.pointerId);
- function move(ev){
- p.style.left=(ox+ev.clientX-sx)+'px';
- p.style.top=(oy+ev.clientY-sy)+'px';
- }
- function end(){
- bar.removeEventListener('pointermove',move);
- bar.removeEventListener('pointerup',end);
- save();
- }
- bar.addEventListener('pointermove',move);
- bar.addEventListener('pointerup',end);
- });
-
- const handle=p.querySelector('.resize');
- handle.addEventListener('pointerdown',e=>{
- e.preventDefault();e.stopPropagation();
- const sx=e.clientX,sy=e.clientY;
- const w=p.offsetWidth,h=p.offsetHeight;
- handle.setPointerCapture(e.pointerId);
- function move(ev){
- p.style.width=Math.max(160,w+ev.clientX-sx)+'px';
- p.style.height=Math.max(120,h+ev.clientY-sy)+'px';
- }
- function end(){
- handle.removeEventListener('pointermove',move);
- handle.removeEventListener('pointerup',end);
- save();
- }
- handle.addEventListener('pointermove',move);
- handle.addEventListener('pointerup',end);
- });
-}
-
-function save(){
- const data=[...document.querySelectorAll('.panel')].map(p=>({
- title:p.querySelector('.bar span').textContent,
- body:p.querySelector('.content').innerHTML,
- left:p.style.left,top:p.style.top,
- width:p.style.width,height:p.style.height
- }));
- localStorage.setItem('virtual-space-2',JSON.stringify(data));
-}
-
-function restore(){
- try{
- const data=JSON.parse(localStorage.getItem('virtual-space-2')||'[]');
- data.forEach(d=>{
- const p=makePanel(d.title,d.body,0,0);
- p.style.left=d.left;p.style.top=d.top;
- p.style.width=d.width;p.style.height=d.height;
- });
- }catch(e){}
-}
-
-function resetSpace(){
- if(confirm('Reset all virtual screens?')){
- localStorage.removeItem('virtual-space-2');
- location.reload();
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
  }
 }
+</script>
 
-function full(){
+<script type="module">
+import * as THREE from 'three';
+
+const root=document.getElementById('world');
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030611);
+scene.fog=new THREE.FogExp2(0x030611,0.018);
+
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,0.1,1000
+);
+camera.position.set(0,4,12);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+root.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x9abaff,1.4));
+
+const light=new THREE.PointLight(0x31aaff,35,35);
+light.position.set(0,6,3);
+scene.add(light);
+
+const grid=new THREE.GridHelper(100,100,0x1768b4,0x12315b);
+grid.position.y=-2;
+scene.add(grid);
+
+const core=new THREE.Group();
+scene.add(core);
+
+const geometry=new THREE.IcosahedronGeometry(1.2,2);
+const material=new THREE.MeshStandardMaterial({
+ color:0x167bcb,
+ emissive:0x0756aa,
+ emissiveIntensity:1.4,
+ metalness:.7,
+ roughness:.2,
+ wireframe:true
+});
+
+const sphere=new THREE.Mesh(geometry,material);
+core.add(sphere);
+
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(2,.025,8,100),
+ new THREE.MeshBasicMaterial({color:0x42caff})
+);
+ring.rotation.x=1.1;
+core.add(ring);
+
+const starsGeometry=new THREE.BufferGeometry();
+const positions=[];
+for(let i=0;i<1800;i++){
+ positions.push(
+ (Math.random()-.5)*100,
+ (Math.random()-.5)*70,
+ (Math.random()-.5)*100
+ );
+}
+starsGeometry.setAttribute(
+ 'position',new THREE.Float32BufferAttribute(positions,3)
+);
+const stars=new THREE.Points(
+ starsGeometry,
+ new THREE.PointsMaterial({color:0x9acfff,size:.09})
+);
+scene.add(stars);
+
+const objects=[];
+function addObject(){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.8,.8),
+  new THREE.MeshStandardMaterial({
+   color:0x20baff,
+   emissive:0x075c9c,
+   wireframe:true
+  })
+ );
+ mesh.position.set(
+  (Math.random()-.5)*7,
+  Math.random()*3,
+  -2-Math.random()*5
+ );
+ scene.add(mesh);
+ objects.push(mesh);
+}
+
+for(let i=0;i<5;i++)addObject();
+
+let dragging=false;
+let lastX=0,lastY=0;
+let rotX=0,rotY=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ dragging=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ rotY+=(e.clientX-lastX)*.005;
+ rotX+=(e.clientY-lastY)*.005;
+ rotX=Math.max(-1.2,Math.min(1.2,rotX));
+ lastX=e.clientX;lastY=e.clientY;
+});
+
+function resetView(){
+ rotX=0;rotY=0;
+ camera.position.set(0,4,12);
+}
+function fullScreen(){
  if(!document.fullscreenElement)
  document.documentElement.requestFullscreen?.();
  else document.exitFullscreen?.();
 }
+window.addObject=addObject;
+window.resetView=resetView;
+window.fullScreen=fullScreen;
 
-function updateClock(){
- document.getElementById('clock').textContent=
- new Date().toLocaleTimeString();
+function animate(){
+ requestAnimationFrame(animate);
+ core.rotation.y+=.004;
+ core.rotation.x+=.002;
+ objects.forEach((o,i)=>{
+  o.rotation.x+=.004;
+  o.rotation.y+=.006;
+  o.position.y+=Math.sin(Date.now()*.001+i)*.0008;
+ });
+ scene.rotation.x=rotX;
+ scene.rotation.y=rotY;
+ renderer.render(scene,camera);
 }
-setInterval(updateClock,1000);
-updateClock();
+animate();
 
-if(localStorage.getItem('virtual-space-2'))restore();
-else{
- makePanel('CONTROL CENTER',
- '<h2>WELCOME</h2><p>Your virtual environment is ready.</p>',
- 8,25);
- makePanel('SPATIAL DISPLAY',
- '<h2>DISPLAY 02</h2><p>Move and resize this window.</p>',
- 52,48);
-}
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
