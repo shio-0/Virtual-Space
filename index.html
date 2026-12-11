@@ -3,180 +3,207 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Space</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Space 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#050713;color:white;
- font-family:Arial,sans-serif;overflow:hidden;
-}
-.space{
- position:relative;width:100vw;height:100dvh;
- overflow:hidden;
- background:
- radial-gradient(ellipse at 50% 80%,#172451 0%,transparent 55%),
- radial-gradient(circle at 20% 20%,#171b43,transparent 40%),
- #050713;
- perspective:1000px;
-}
-.stars{
- position:absolute;inset:0;
- background-image:
- radial-gradient(2px 2px at 20% 30%,white,transparent),
- radial-gradient(2px 2px at 70% 20%,#8abaff,transparent),
- radial-gradient(1px 1px at 80% 70%,white,transparent),
- radial-gradient(2px 2px at 40% 80%,#8abaff,transparent);
- background-size:190px 190px;
- opacity:.7;
-}
-header{
- position:absolute;top:20px;left:20px;right:20px;
- display:flex;justify-content:space-between;
- align-items:center;z-index:10;
-}
-.logo{font-size:19px;font-weight:bold;letter-spacing:3px}
-.status{color:#70eaff;font-size:11px}
-.toolbar{
- position:absolute;bottom:25px;left:50%;
- transform:translateX(-50%);
- display:flex;gap:9px;z-index:20;
- background:#151c32dd;padding:12px;
- border:1px solid #384765;border-radius:18px;
-}
-button{
- background:#202c49;color:white;border:1px solid #53658a;
- border-radius:10px;padding:12px;cursor:pointer;
-}
-button:active{background:#4267a8}
-.panel{
- position:absolute;width:230px;min-height:145px;
- background:linear-gradient(145deg,#263c5bdf,#10172beF);
- border:1px solid #6b9acb;
- border-radius:15px;padding:17px;
- box-shadow:0 15px 60px #0009,0 0 25px #4a9fff25;
- backdrop-filter:blur(15px);
- touch-action:none;user-select:none;
- cursor:grab;z-index:5;
- transform:rotateY(-8deg) rotateX(3deg);
-}
-.panel h3{margin:0 0 13px;color:#83dfff}
-.panel p{color:#c5d5ed;font-size:13px}
-.panel small{color:#7f9abf}
-.close{
- float:right;padding:3px 8px;
- background:#432c48;border:0;
-}
-#one{top:24%;left:8%}
-#two{top:47%;right:8%}
-#three{top:13%;right:8%}
-.center{
- position:absolute;top:48%;left:50%;
- transform:translate(-50%,-50%);
- text-align:center;pointer-events:none;
- opacity:.65;
-}
-.center h1{font-size:32px;letter-spacing:8px}
-.center p{font-size:11px;color:#91caff}
+body{margin:0;background:#050713;color:white;font-family:Arial;overflow:hidden}
+.space{height:100dvh;width:100vw;position:relative;overflow:hidden;
+background:radial-gradient(ellipse at 50% 85%,#263b70,transparent 55%),#050713}
+.stars{position:absolute;inset:0;opacity:.7;
+background-image:radial-gradient(2px 2px at 20% 30%,white,transparent),
+radial-gradient(2px 2px at 70% 20%,#8abaff,transparent),
+radial-gradient(2px 2px at 80% 70%,white,transparent);
+background-size:180px 180px}
+header{position:absolute;top:18px;left:20px;right:20px;
+display:flex;justify-content:space-between;z-index:30}
+.logo{font-size:18px;font-weight:bold;letter-spacing:3px}
+.clock{color:#8bdcff;font-size:13px}
+.panel{position:absolute;left:10%;top:25%;width:230px;height:170px;
+min-width:160px;min-height:120px;resize:none;
+border:1px solid #68a8dc;border-radius:15px;
+background:linear-gradient(145deg,#263c5bea,#10172bea);
+box-shadow:0 15px 50px #0009,0 0 25px #4a9fff22;
+backdrop-filter:blur(16px);z-index:5;overflow:hidden}
+.bar{height:38px;background:#ffffff12;padding:10px;
+display:flex;justify-content:space-between;align-items:center;
+font-size:12px;letter-spacing:1px;touch-action:none;cursor:grab}
+.content{padding:15px;overflow:auto;height:calc(100% - 38px)}
+.content h2{font-size:17px;color:#8bdcff;margin:0 0 12px}
+.content p{font-size:13px;color:#d3e2f5}
+.close{background:#713b56;color:white;border:0;border-radius:5px}
+.resize{position:absolute;bottom:0;right:0;width:22px;height:22px;
+background:#8bdcff;clip-path:polygon(100% 0,100% 100%,0 100%);
+touch-action:none;cursor:nwse-resize}
+.toolbar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+display:flex;gap:7px;padding:10px;background:#111b32ed;
+border:1px solid #405579;border-radius:16px;z-index:40;
+max-width:96%;overflow-x:auto}
+button{background:#263b5e;color:white;border:1px solid #506b94;
+border-radius:9px;padding:11px 13px;white-space:nowrap}
+button:active{background:#416ba5}
+.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+text-align:center;opacity:.3;pointer-events:none}
+.center h1{letter-spacing:8px;font-size:25px}
 @media(max-width:500px){
- .panel{width:190px}
- .center h1{font-size:22px}
- .toolbar{width:94%;justify-content:center}
- button{padding:10px 8px;font-size:12px}
+.panel{width:205px;height:155px}
+.toolbar{gap:5px}
+button{padding:10px 8px;font-size:11px}
 }
 </style>
 </head>
 <body>
-<div class="space">
- <div class="stars"></div>
- <header>
-  <div class="logo">VIRTUAL SPACE</div>
-  <div class="status">● SPATIAL SYSTEM ONLINE</div>
- </header>
+<div class="space" id="space">
+<div class="stars"></div>
+<header>
+<div class="logo">VIRTUAL SPACE</div>
+<div class="clock" id="clock">00:00:00</div>
+</header>
+<div class="center"><h1>YOUR SPACE</h1><p>SPATIAL ENVIRONMENT 2.0</p></div>
 
- <div class="center">
-  <h1>YOUR SPACE</h1>
-  <p>WELCOME TO A NEW DIMENSION</p>
- </div>
-
- <div class="panel" id="one">
-  <button class="close" onclick="this.parentElement.remove()">×</button>
-  <h3>CONTROL CENTER</h3>
-  <p>Welcome to your virtual environment.</p>
-  <small>System ready</small>
- </div>
-
- <div class="panel" id="two">
-  <button class="close" onclick="this.parentElement.remove()">×</button>
-  <h3>SPATIAL DISPLAY</h3>
-  <p>Your floating screen is ready.</p>
-  <small>Display 02</small>
- </div>
-
- <div class="panel" id="three">
-  <button class="close" onclick="this.parentElement.remove()">×</button>
-  <h3>ENVIRONMENT</h3>
-  <p>Explore your digital space.</p>
-  <small>Virtual Space 1.0</small>
- </div>
-
- <div class="toolbar">
-  <button onclick="addPanel()">＋ Screen</button>
-  <button onclick="resetSpace()">Reset</button>
-  <button onclick="fullscreen()">⛶ Expand</button>
- </div>
+<div class="toolbar">
+<button onclick="addScreen()">＋ Screen</button>
+<button onclick="addNote()">✎ Note</button>
+<button onclick="save()">Save</button>
+<button onclick="resetSpace()">Reset</button>
+<button onclick="full()">⛶</button>
 </div>
-<script>
-let count=3;
-let z=10;
+</div>
 
-function addPanel(){
+<script>
+const space=document.getElementById('space');
+let count=0,topZ=10;
+
+function makePanel(title,body,x,y,w=230,h=170){
  count++;
  const p=document.createElement('div');
  p.className='panel';
- p.style.left=(10+Math.random()*35)+'%';
- p.style.top=(20+Math.random()*40)+'%';
- p.style.zIndex=++z;
+ p.dataset.id=count;
+ p.style.left=x+'%';
+ p.style.top=y+'%';
+ p.style.width=w+'px';
+ p.style.height=h+'px';
+ p.style.zIndex=++topZ;
  p.innerHTML=`
- <button class="close" onclick="this.parentElement.remove()">×</button>
- <h3>NEW DISPLAY</h3>
- <p>Your new virtual screen.</p>
- <small>Display ${count}</small>`;
- document.querySelector('.space').appendChild(p);
+ <div class="bar">
+ <span>${title}</span>
+ <button class="close">×</button>
+ </div>
+ <div class="content">${body}</div>
+ <div class="resize"></div>`;
+ space.appendChild(p);
+ p.querySelector('.close').onclick=()=>{p.remove();save()};
+ enableMove(p);
+ return p;
+}
+
+function addScreen(){
+ const p=makePanel('DISPLAY '+(count+1),
+ '<h2>NEW DISPLAY</h2><p>Your virtual screen is ready.</p>',
+ 10+Math.random()*30,20+Math.random()*35);
+ save();
+}
+
+function addNote(){
+ const p=makePanel('QUICK NOTE',
+ '<h2>My Note</h2><textarea placeholder="Write something..." style="width:100%;height:65px;background:#152642;color:white;border:1px solid #7895bd;border-radius:6px"></textarea>',
+ 25,25);
+ save();
+}
+
+function enableMove(p){
+ const bar=p.querySelector('.bar');
+ bar.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ e.preventDefault();
+ p.style.zIndex=++topZ;
+ const sx=e.clientX,sy=e.clientY;
+ const r=p.getBoundingClientRect();
+ const ox=r.left,oy=r.top;
+ bar.setPointerCapture(e.pointerId);
+ function move(ev){
+ p.style.left=(ox+ev.clientX-sx)+'px';
+ p.style.top=(oy+ev.clientY-sy)+'px';
+ }
+ function end(){
+ bar.removeEventListener('pointermove',move);
+ bar.removeEventListener('pointerup',end);
+ save();
+ }
+ bar.addEventListener('pointermove',move);
+ bar.addEventListener('pointerup',end);
+ });
+
+ const handle=p.querySelector('.resize');
+ handle.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation();
+ const sx=e.clientX,sy=e.clientY;
+ const w=p.offsetWidth,h=p.offsetHeight;
+ handle.setPointerCapture(e.pointerId);
+ function move(ev){
+ p.style.width=Math.max(160,w+ev.clientX-sx)+'px';
+ p.style.height=Math.max(120,h+ev.clientY-sy)+'px';
+ }
+ function end(){
+ handle.removeEventListener('pointermove',move);
+ handle.removeEventListener('pointerup',end);
+ save();
+ }
+ handle.addEventListener('pointermove',move);
+ handle.addEventListener('pointerup',end);
+ });
+}
+
+function save(){
+ const data=[...document.querySelectorAll('.panel')].map(p=>({
+ title:p.querySelector('.bar span').textContent,
+ body:p.querySelector('.content').innerHTML,
+ left:p.style.left,top:p.style.top,
+ width:p.style.width,height:p.style.height
+ }));
+ localStorage.setItem('virtual-space-2',JSON.stringify(data));
+}
+
+function restore(){
+ try{
+ const data=JSON.parse(localStorage.getItem('virtual-space-2')||'[]');
+ data.forEach(d=>{
+ const p=makePanel(d.title,d.body,0,0);
+ p.style.left=d.left;p.style.top=d.top;
+ p.style.width=d.width;p.style.height=d.height;
+ });
+ }catch(e){}
 }
 
 function resetSpace(){
+ if(confirm('Reset all virtual screens?')){
+ localStorage.removeItem('virtual-space-2');
  location.reload();
-}
-
-function fullscreen(){
- if(!document.fullscreenElement){
-  document.documentElement.requestFullscreen?.();
- }else{
-  document.exitFullscreen?.();
  }
 }
 
-document.addEventListener('pointerdown',e=>{
- const p=e.target.closest('.panel');
- if(!p || e.target.tagName==='BUTTON')return;
- p.setPointerCapture(e.pointerId);
- p.style.zIndex=++z;
- const rect=p.getBoundingClientRect();
- const sx=e.clientX,sy=e.clientY;
- const ox=rect.left,oy=rect.top;
- function move(ev){
-  p.style.left=(ox+ev.clientX-sx)+'px';
-  p.style.top=(oy+ev.clientY-sy)+'px';
-  p.style.right='auto';
- }
- function end(){
-  p.removeEventListener('pointermove',move);
-  p.removeEventListener('pointerup',end);
- }
- p.addEventListener('pointermove',move);
- p.addEventListener('pointerup',end);
-});
+function full(){
+ if(!document.fullscreenElement)
+ document.documentElement.requestFullscreen?.();
+ else document.exitFullscreen?.();
+}
+
+function updateClock(){
+ document.getElementById('clock').textContent=
+ new Date().toLocaleTimeString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+if(localStorage.getItem('virtual-space-2'))restore();
+else{
+ makePanel('CONTROL CENTER',
+ '<h2>WELCOME</h2><p>Your virtual environment is ready.</p>',
+ 8,25);
+ makePanel('SPATIAL DISPLAY',
+ '<h2>DISPLAY 02</h2><p>Move and resize this window.</p>',
+ 52,48);
+}
 </script>
 </body>
 </html>
