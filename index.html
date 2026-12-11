@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Space</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050713;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+.space{
+ position:relative;width:100vw;height:100dvh;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 50% 80%,#172451 0%,transparent 55%),
+ radial-gradient(circle at 20% 20%,#171b43,transparent 40%),
+ #050713;
+ perspective:1000px;
+}
+.stars{
+ position:absolute;inset:0;
+ background-image:
+ radial-gradient(2px 2px at 20% 30%,white,transparent),
+ radial-gradient(2px 2px at 70% 20%,#8abaff,transparent),
+ radial-gradient(1px 1px at 80% 70%,white,transparent),
+ radial-gradient(2px 2px at 40% 80%,#8abaff,transparent);
+ background-size:190px 190px;
+ opacity:.7;
+}
+header{
+ position:absolute;top:20px;left:20px;right:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;z-index:10;
+}
+.logo{font-size:19px;font-weight:bold;letter-spacing:3px}
+.status{color:#70eaff;font-size:11px}
+.toolbar{
+ position:absolute;bottom:25px;left:50%;
+ transform:translateX(-50%);
+ display:flex;gap:9px;z-index:20;
+ background:#151c32dd;padding:12px;
+ border:1px solid #384765;border-radius:18px;
+}
+button{
+ background:#202c49;color:white;border:1px solid #53658a;
+ border-radius:10px;padding:12px;cursor:pointer;
+}
+button:active{background:#4267a8}
+.panel{
+ position:absolute;width:230px;min-height:145px;
+ background:linear-gradient(145deg,#263c5bdf,#10172beF);
+ border:1px solid #6b9acb;
+ border-radius:15px;padding:17px;
+ box-shadow:0 15px 60px #0009,0 0 25px #4a9fff25;
+ backdrop-filter:blur(15px);
+ touch-action:none;user-select:none;
+ cursor:grab;z-index:5;
+ transform:rotateY(-8deg) rotateX(3deg);
+}
+.panel h3{margin:0 0 13px;color:#83dfff}
+.panel p{color:#c5d5ed;font-size:13px}
+.panel small{color:#7f9abf}
+.close{
+ float:right;padding:3px 8px;
+ background:#432c48;border:0;
+}
+#one{top:24%;left:8%}
+#two{top:47%;right:8%}
+#three{top:13%;right:8%}
+.center{
+ position:absolute;top:48%;left:50%;
+ transform:translate(-50%,-50%);
+ text-align:center;pointer-events:none;
+ opacity:.65;
+}
+.center h1{font-size:32px;letter-spacing:8px}
+.center p{font-size:11px;color:#91caff}
+@media(max-width:500px){
+ .panel{width:190px}
+ .center h1{font-size:22px}
+ .toolbar{width:94%;justify-content:center}
+ button{padding:10px 8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="space">
+ <div class="stars"></div>
+ <header>
+  <div class="logo">VIRTUAL SPACE</div>
+  <div class="status">● SPATIAL SYSTEM ONLINE</div>
+ </header>
+
+ <div class="center">
+  <h1>YOUR SPACE</h1>
+  <p>WELCOME TO A NEW DIMENSION</p>
+ </div>
+
+ <div class="panel" id="one">
+  <button class="close" onclick="this.parentElement.remove()">×</button>
+  <h3>CONTROL CENTER</h3>
+  <p>Welcome to your virtual environment.</p>
+  <small>System ready</small>
+ </div>
+
+ <div class="panel" id="two">
+  <button class="close" onclick="this.parentElement.remove()">×</button>
+  <h3>SPATIAL DISPLAY</h3>
+  <p>Your floating screen is ready.</p>
+  <small>Display 02</small>
+ </div>
+
+ <div class="panel" id="three">
+  <button class="close" onclick="this.parentElement.remove()">×</button>
+  <h3>ENVIRONMENT</h3>
+  <p>Explore your digital space.</p>
+  <small>Virtual Space 1.0</small>
+ </div>
+
+ <div class="toolbar">
+  <button onclick="addPanel()">＋ Screen</button>
+  <button onclick="resetSpace()">Reset</button>
+  <button onclick="fullscreen()">⛶ Expand</button>
+ </div>
+</div>
+<script>
+let count=3;
+let z=10;
+
+function addPanel(){
+ count++;
+ const p=document.createElement('div');
+ p.className='panel';
+ p.style.left=(10+Math.random()*35)+'%';
+ p.style.top=(20+Math.random()*40)+'%';
+ p.style.zIndex=++z;
+ p.innerHTML=`
+ <button class="close" onclick="this.parentElement.remove()">×</button>
+ <h3>NEW DISPLAY</h3>
+ <p>Your new virtual screen.</p>
+ <small>Display ${count}</small>`;
+ document.querySelector('.space').appendChild(p);
+}
+
+function resetSpace(){
+ location.reload();
+}
+
+function fullscreen(){
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+}
+
+document.addEventListener('pointerdown',e=>{
+ const p=e.target.closest('.panel');
+ if(!p || e.target.tagName==='BUTTON')return;
+ p.setPointerCapture(e.pointerId);
+ p.style.zIndex=++z;
+ const rect=p.getBoundingClientRect();
+ const sx=e.clientX,sy=e.clientY;
+ const ox=rect.left,oy=rect.top;
+ function move(ev){
+  p.style.left=(ox+ev.clientX-sx)+'px';
+  p.style.top=(oy+ev.clientY-sy)+'px';
+  p.style.right='auto';
+ }
+ function end(){
+  p.removeEventListener('pointermove',move);
+  p.removeEventListener('pointerup',end);
+ }
+ p.addEventListener('pointermove',move);
+ p.addEventListener('pointerup',end);
+});
+</script>
+</body>
+</html>
