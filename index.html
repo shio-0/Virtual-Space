@@ -4,42 +4,70 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Virtual Space 4.0</title>
+<meta name="theme-color" content="#030713">
+<title>Virtual Space 5.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#030713;color:white;font-family:Arial;overflow:hidden}
 #world{position:fixed;inset:0;touch-action:none}
-header{position:fixed;top:18px;left:18px;right:18px;
-display:flex;justify-content:space-between;z-index:5;pointer-events:none}
-.logo{font-size:16px;letter-spacing:3px;font-weight:bold}
-.status{font-size:10px;color:#75eaff}
-.toolbar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
-display:flex;gap:6px;padding:9px;background:#101c32eF;
-border:1px solid #47739b;border-radius:15px;z-index:10;
-max-width:97%;overflow-x:auto}
-button{background:#1b3150;color:white;border:1px solid #527da5;
-border-radius:9px;padding:11px 12px;white-space:nowrap;font-size:12px}
+header{position:fixed;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.logo{font-size:15px;letter-spacing:3px;font-weight:bold}
+.logo small{display:block;font-size:9px;color:#7bcfff;margin-top:5px;letter-spacing:2px}
+.status{text-align:right;font-size:10px;color:#75eaff}
+#clock{font-size:19px;color:white;margin-top:5px}
+#info{position:fixed;top:75px;left:18px;font-size:10px;color:#82cfff;z-index:5;pointer-events:none}
+.hint{position:fixed;bottom:88px;left:0;right:0;text-align:center;color:#8eafd0;font-size:10px;z-index:3;pointer-events:none}
+.dock-wrap{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:10;max-width:98%}
+.dock{display:flex;gap:6px;align-items:center;padding:8px;background:#101c32df;border:1px solid #47739b;border-radius:18px;backdrop-filter:blur(16px);max-width:98vw;overflow-x:auto}
+button{color:white;cursor:pointer}
+.app{min-width:47px;height:47px;border:1px solid #456b8c;border-radius:13px;background:linear-gradient(145deg,#23466b,#10233e);font-size:20px}
+.app span{display:block;font-size:8px;margin-top:3px}
+.tools{display:flex;gap:5px;padding-left:7px;border-left:1px solid #45617d}
+.tool{height:40px;padding:0 10px;border:1px solid #456b8c;border-radius:10px;background:#1b3150;font-size:12px}
 button:active{background:#3978a8}
-.hint{position:fixed;bottom:76px;left:0;right:0;text-align:center;
-font-size:10px;color:#8eafd0;z-index:3;pointer-events:none}
-#info{position:fixed;top:55px;left:18px;color:#82cfff;
-font-size:10px;z-index:5;pointer-events:none}
+#toast{position:fixed;top:115px;left:50%;transform:translateX(-50%);background:#102b46;border:1px solid #5799c7;border-radius:12px;padding:10px 15px;font-size:12px;z-index:20;opacity:0;transition:.2s;pointer-events:none}
+@media(max-width:480px){
+.dock{gap:4px;padding:6px}
+.app{min-width:42px;height:44px}
+.tool{padding:0 8px}
+}
 </style>
 </head>
 <body>
+
 <div id="world"></div>
+
 <header>
-<div class="logo">VIRTUAL SPACE</div>
-<div class="status">● SPATIAL GLASS 4.0</div>
+ <div class="logo">
+  VIRTUAL SPACE
+  <small>PERSONAL SPATIAL ENVIRONMENT</small>
+ </div>
+ <div class="status">
+  ● SYSTEM ONLINE
+  <div id="clock">00:00</div>
+ </div>
 </header>
-<div id="info">NO PANEL SELECTED</div>
-<div class="hint">DRAG GLASS PANELS TO MOVE THEM</div>
-<div class="toolbar">
-<button onclick="addPanel()">＋ Add</button>
-<button onclick="rotatePanel()">↻ Rotate</button>
-<button onclick="resizePanel(1.12)">＋ Size</button>
-<button onclick="resizePanel(.89)">－ Size</button>
-<button onclick="removePanel()">× Delete</button>
+
+<div id="info">DESKTOP · NO WINDOW SELECTED</div>
+<div class="hint">DRAG WINDOWS TO MOVE · SELECT APPS FROM THE DOCK</div>
+<div id="toast"></div>
+
+<div class="dock-wrap">
+ <div class="dock">
+  <button class="app" onclick="openApp('home')">⌂<span>HOME</span></button>
+  <button class="app" onclick="openApp('browser')">◎<span>WEB</span></button>
+  <button class="app" onclick="openApp('notes')">▤<span>NOTES</span></button>
+  <button class="app" onclick="openApp('files')">▱<span>FILES</span></button>
+  <button class="app" onclick="openApp('media')">♫<span>MEDIA</span></button>
+  <button class="app" onclick="openApp('settings')">⚙<span>SETTINGS</span></button>
+  <div class="tools">
+   <button class="tool" onclick="rotatePanel()">↻</button>
+   <button class="tool" onclick="resizePanel(1.12)">A+</button>
+   <button class="tool" onclick="resizePanel(.89)">A−</button>
+   <button class="tool" onclick="removePanel()">×</button>
+   <button class="tool" onclick="toggleFullscreen()">⛶</button>
+  </div>
+ </div>
 </div>
 
 <script type="importmap">
@@ -52,10 +80,10 @@ import * as THREE from 'three';
 const root=document.getElementById('world');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x030713);
-scene.fog=new THREE.FogExp2(0x030713,.018);
+scene.fog=new THREE.FogExp2(0x030713,.012);
 
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
-camera.position.set(0,1,12);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);
+camera.position.set(0,1,13);
 camera.lookAt(0,0,0);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -64,122 +92,326 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0x9acaff,1.8));
-const light=new THREE.PointLight(0x269fff,45,40);
-light.position.set(0,4,5);
+scene.add(new THREE.AmbientLight(0x9acaff,1.6));
+
+const light=new THREE.PointLight(0x269fff,48,55);
+light.position.set(0,5,5);
 scene.add(light);
 
-const grid=new THREE.GridHelper(70,70,0x1768a5,0x102c50);
-grid.position.y=-3;
+const purple=new THREE.PointLight(0x7545ff,20,45);
+purple.position.set(-8,-2,-8);
+scene.add(purple);
+
+const grid=new THREE.GridHelper(90,90,0x1768a5,0x102c50);
+grid.position.y=-3.7;
 scene.add(grid);
 
 const starGeo=new THREE.BufferGeometry();
-const starPos=[];
-for(let i=0;i<1400;i++){
- starPos.push((Math.random()-.5)*100,
- (Math.random()-.5)*70,(Math.random()-.5)*80);
+const stars=[];
+for(let i=0;i<1700;i++){
+ stars.push(
+  (Math.random()-.5)*120,
+  (Math.random()-.5)*75,
+  (Math.random()-.5)*100
+ );
 }
-starGeo.setAttribute('position',
-new THREE.Float32BufferAttribute(starPos,3));
-scene.add(new THREE.Points(starGeo,
-new THREE.PointsMaterial({color:0x9acfff,size:.075})));
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+scene.add(new THREE.Points(
+ starGeo,
+ new THREE.PointsMaterial({color:0x9acfff,size:.075})
+));
 
 const core=new THREE.Mesh(
- new THREE.IcosahedronGeometry(1.1,2),
- new THREE.MeshStandardMaterial({
- color:0x168bce,emissive:0x0756aa,
- emissiveIntensity:1.5,wireframe:true
+ new THREE.IcosahedronGeometry(1.05,2),
+ new THREE.MeshBasicMaterial({
+  color:0x168bce,
+  wireframe:true,
+  transparent:true,
+  opacity:.55
  })
 );
-core.position.set(0,0,-5);
+core.position.set(0,-.2,-7);
 scene.add(core);
 
 let panels=[];
 let selected=null;
 let counter=0;
+let dragging=false;
 
-function createTexture(title,description){
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const dragPlane=new THREE.Plane();
+const intersection=new THREE.Vector3();
+const offset=new THREE.Vector3();
+
+function roundedRect(c,x,y,w,h,r){
+ c.beginPath();
+ c.moveTo(x+r,y);
+ c.arcTo(x+w,y,x+w,y+h,r);
+ c.arcTo(x+w,y+h,x,y+h,r);
+ c.arcTo(x,y+h,x,y,r);
+ c.arcTo(x,y,x+w,y,r);
+ c.closePath();
+}
+
+function createTexture(kind,title,subtitle){
  const canvas=document.createElement('canvas');
- canvas.width=800;canvas.height=500;
+ canvas.width=900;
+ canvas.height=560;
  const c=canvas.getContext('2d');
 
- c.clearRect(0,0,800,500);
- c.fillStyle='rgba(13,34,62,0.78)';
- c.beginPath();
- c.roundRect(5,5,790,490,30);
+ const gradient=c.createLinearGradient(0,0,900,560);
+ gradient.addColorStop(0,'rgba(20,48,78,.96)');
+ gradient.addColorStop(1,'rgba(5,18,39,.93)');
+
+ c.fillStyle=gradient;
+ roundedRect(c,5,5,890,550,30);
  c.fill();
 
- c.strokeStyle='rgba(112,213,255,.9)';
- c.lineWidth=4;
+ c.strokeStyle='rgba(108,210,255,.85)';
+ c.lineWidth=3;
  c.stroke();
 
- c.fillStyle='#83e2ff';
- c.font='bold 43px Arial';
- c.fillText(title,45,100);
+ c.fillStyle='#75ddff';
+ c.font='bold 23px Arial';
+ c.fillText('VIRTUAL SPACE / '+kind.toUpperCase(),42,58);
 
- c.fillStyle='#d5eaff';
- c.font='28px Arial';
- c.fillText(description,45,170);
+ c.fillStyle='#f2f9ff';
+ c.font='bold 48px Arial';
+ c.fillText(title,42,145);
 
- c.fillStyle='rgba(108,190,255,.7)';
- c.font='20px Arial';
- c.fillText('VIRTUAL SPACE  /  SPATIAL DISPLAY',45,440);
+ c.fillStyle='#c2d9ee';
+ c.font='27px Arial';
+ c.fillText(subtitle,42,195);
+
+ c.strokeStyle='rgba(110,190,255,.35)';
+ c.beginPath();
+ c.moveTo(42,225);
+ c.lineTo(855,225);
+ c.stroke();
+
+ if(kind==='home'){
+  const cards=[
+   ['SPATIAL DESKTOP','Your space is ready'],
+   ['QUICK ACCESS','Open apps from the dock'],
+   ['INTERACTION','Drag · Select · Resize']
+  ];
+
+  cards.forEach((v,i)=>{
+   const x=42+i*270;
+   c.fillStyle='rgba(49,111,157,.27)';
+   roundedRect(c,x,275,245,155,18);
+   c.fill();
+   c.strokeStyle='rgba(115,206,255,.4)';
+   c.stroke();
+   c.fillStyle='#83e2ff';
+   c.font='bold 20px Arial';
+   c.fillText(v[0],x+18,320);
+   c.fillStyle='#d7e9f8';
+   c.font='18px Arial';
+   c.fillText(v[1],x+18,365);
+  });
+ }
+
+ if(kind==='browser'){
+  c.fillStyle='rgba(5,15,29,.7)';
+  roundedRect(c,42,270,810,65,16);
+  c.fill();
+  c.fillStyle='#8bdfff';
+  c.font='23px Arial';
+  c.fillText('⌕   Search the web',68,312);
+  c.fillStyle='#d8ebfa';
+  c.font='22px Arial';
+  c.fillText('Browser preview',48,395);
+  c.font='18px Arial';
+  c.fillText('Spatial browser concept',48,435);
+ }
+
+ if(kind==='notes'){
+  c.fillStyle='rgba(255,255,255,.07)';
+  roundedRect(c,42,270,810,205,18);
+  c.fill();
+  c.fillStyle='#f0e5b4';
+  c.font='24px Arial';
+  c.fillText('Your note:',68,325);
+  c.fillStyle='#d7e9f8';
+  c.font='21px Arial';
+  c.fillText(subtitle,68,375);
+ }
+
+ if(kind==='files'){
+  ['My files','Recent items','Personal folders'].forEach((v,i)=>{
+   c.fillStyle='rgba(100,170,220,.12)';
+   roundedRect(c,45,270+i*65,800,52,12);
+   c.fill();
+   c.fillStyle='#d9efff';
+   c.font='22px Arial';
+   c.fillText('▱   '+v,68,305+i*65);
+  });
+ }
+
+ if(kind==='media'){
+  c.fillStyle='rgba(50,112,166,.25)';
+  c.beginPath();
+  c.arc(450,365,88,0,Math.PI*2);
+  c.fill();
+  c.fillStyle='#9beaff';
+  c.font='bold 58px Arial';
+  c.fillText('♫',425,385);
+  c.fillStyle='#d9efff';
+  c.font='22px Arial';
+  c.fillText('Media space',350,490);
+ }
+
+ if(kind==='settings'){
+  ['Display & window size','Spatial environment','Interaction preferences'].forEach((v,i)=>{
+   c.fillStyle='rgba(100,170,220,.12)';
+   roundedRect(c,45,270+i*65,800,52,12);
+   c.fill();
+   c.fillStyle='#d9efff';
+   c.font='21px Arial';
+   c.fillText('⚙   '+v,68,305+i*65);
+  });
+ }
+
+ c.fillStyle='rgba(135,205,255,.65)';
+ c.font='17px Arial';
+ c.fillText('VIRTUAL SPACE 5.0',42,525);
 
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
  return texture;
 }
 
-function addPanel(){
- counter++;
- const group=new THREE.Group();
-
- const texture=createTexture(
- 'DISPLAY '+counter,
- 'Your spatial glass window is ready.'
- );
-
- const material=new THREE.MeshBasicMaterial({
- map:texture,transparent:true,side:THREE.DoubleSide,
- depthWrite:false
- });
-
- const plane=new THREE.Mesh(
- new THREE.PlaneGeometry(3.7,2.3),material
- );
- group.add(plane);
-
- const glow=new THREE.PointLight(0x299eff,2,5);
- glow.position.set(0,0,.5);
- group.add(glow);
-
- group.position.set(
- (Math.random()-.5)*4,
- (Math.random()-.5)*2,
- -2-Math.random()*2
- );
-
- group.userData={texture,material,plane};
- scene.add(group);
- panels.push(group);
- selectPanel(group);
+function notify(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;
+ el.style.opacity='1';
+ clearTimeout(notify.timer);
+ notify.timer=setTimeout(()=>el.style.opacity='0',1800);
 }
 
 function selectPanel(group){
  selected=group;
+
  panels.forEach(p=>{
- p.userData.material.opacity=p===group?1:.65;
+  p.userData.material.opacity=p===group?1:.76;
+  p.userData.edge.material.opacity=p===group?1:.45;
  });
+
  document.getElementById('info').textContent=
- 'SELECTED: '+(group?'DISPLAY '+panels.indexOf(group)+1:'NONE');
+ group?'DESKTOP · SELECTED: '+group.userData.title.toUpperCase():
+ 'DESKTOP · NO WINDOW SELECTED';
 }
 
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-const dragPlane=new THREE.Plane();
-const intersection=new THREE.Vector3();
-let dragging=false;
-let offset=new THREE.Vector3();
+function makePanel(kind,title,subtitle){
+ counter++;
+
+ const group=new THREE.Group();
+ const texture=createTexture(kind,title,subtitle);
+
+ const material=new THREE.MeshBasicMaterial({
+  map:texture,
+  transparent:true,
+  side:THREE.DoubleSide,
+  depthWrite:false
+ });
+
+ const plane=new THREE.Mesh(
+  new THREE.PlaneGeometry(4.4,2.75),
+  material
+ );
+ group.add(plane);
+
+ const edge=new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.PlaneGeometry(4.43,2.78)),
+  new THREE.LineBasicMaterial({
+   color:0x6edaff,
+   transparent:true,
+   opacity:.65
+  })
+ );
+ edge.position.z=.012;
+ group.add(edge);
+
+ const glow=new THREE.PointLight(0x299eff,2.2,6);
+ glow.position.set(0,0,.7);
+ group.add(glow);
+
+ group.position.set(
+  (Math.random()-.5)*3.4,
+  (Math.random()-.5)*1.4,
+  -2.5-Math.random()*1.8
+ );
+
+ group.userData={
+  texture,
+  material,
+  plane,
+  edge,
+  title,
+  kind
+ };
+
+ scene.add(group);
+ panels.push(group);
+ selectPanel(group);
+ return group;
+}
+
+function openApp(kind){
+ if(kind==='home'){
+  makePanel('home','Welcome back','Your spatial workspace is ready');
+  return;
+ }
+
+ if(kind==='notes'){
+  const note=prompt('Write your note:','A new idea...');
+  if(note===null)return;
+  makePanel('notes','My Note',note.slice(0,65));
+  notify('Note window created');
+  return;
+ }
+
+ const apps={
+  browser:['Web Browser','Your web workspace'],
+  files:['File Explorer','Your personal files'],
+  media:['Media Center','Your media space'],
+  settings:['System Settings','Customize your environment']
+ };
+
+ if(apps[kind]){
+  makePanel(kind,apps[kind][0],apps[kind][1]);
+ }
+}
+
+function removePanel(){
+ if(!selected)return;
+
+ scene.remove(selected);
+ selected.userData.texture.dispose();
+ selected.userData.material.dispose();
+ selected.userData.edge.geometry.dispose();
+ selected.userData.edge.material.dispose();
+
+ panels=panels.filter(p=>p!==selected);
+ selectPanel(null);
+ notify('Window closed');
+}
+
+function rotatePanel(){
+ if(selected){
+  selected.rotation.y+=.18;
+  notify('Window rotated');
+ }
+}
+
+function resizePanel(factor){
+ if(selected){
+  selected.scale.multiplyScalar(factor);
+  notify('Window resized');
+ }
+}
 
 function setPointer(e){
  const r=renderer.domElement.getBoundingClientRect();
@@ -190,65 +422,82 @@ function setPointer(e){
 renderer.domElement.addEventListener('pointerdown',e=>{
  setPointer(e);
  raycaster.setFromCamera(pointer,camera);
- const meshes=panels.map(p=>p.userData.plane);
- const hits=raycaster.intersectObjects(meshes,false);
 
- if(!hits.length){selectPanel(null);return}
+ const hits=raycaster.intersectObjects(
+  panels.map(p=>p.userData.plane),
+  false
+ );
 
- const mesh=hits[0].object;
- const group=mesh.parent;
+ if(!hits.length){
+  selectPanel(null);
+  return;
+ }
+
+ const group=hits[0].object.parent;
  selectPanel(group);
  dragging=true;
 
  dragPlane.setFromNormalAndCoplanarPoint(
- camera.getWorldDirection(new THREE.Vector3()).negate(),
- group.position
+  camera.getWorldDirection(new THREE.Vector3()).negate(),
+  group.position
  );
 
  if(raycaster.ray.intersectPlane(dragPlane,intersection)){
- offset.copy(group.position).sub(intersection);
+  offset.copy(group.position).sub(intersection);
  }
+
  renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener('pointermove',e=>{
  if(!dragging||!selected)return;
+
  setPointer(e);
  raycaster.setFromCamera(pointer,camera);
+
  if(raycaster.ray.intersectPlane(dragPlane,intersection)){
- selected.position.copy(intersection.add(offset));
+  selected.position.copy(intersection.add(offset));
  }
 });
 
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);
 renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
 
-function rotatePanel(){
- if(selected)selected.rotation.y+=.18;
-}
-function resizePanel(factor){
- if(selected)selected.scale.multiplyScalar(factor);
-}
-function removePanel(){
- if(!selected)return;
- scene.remove(selected);
- selected.userData.texture.dispose();
- selected.userData.material.dispose();
- panels=panels.filter(p=>p!==selected);
- selectPanel(null);
-}
-window.addPanel=addPanel;
+window.openApp=openApp;
 window.rotatePanel=rotatePanel;
 window.resizePanel=resizePanel;
 window.removePanel=removePanel;
 
-addPanel();
-addPanel();
+window.toggleFullscreen=async function(){
+ try{
+  if(!document.fullscreenElement){
+   await document.documentElement.requestFullscreen();
+  }else{
+   await document.exitFullscreen();
+  }
+ }catch(e){
+  notify('Fullscreen is not available in this browser');
+ }
+};
+
+function updateClock(){
+ document.getElementById('clock').textContent=
+ new Date().toLocaleTimeString([],{
+  hour:'2-digit',
+  minute:'2-digit'
+ });
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+makePanel('home','Welcome to Virtual Space','Your personal spatial workspace');
+makePanel('browser','Web Browser','Your web workspace');
 
 function animate(){
  requestAnimationFrame(animate);
- core.rotation.y+=.003;
- core.rotation.x+=.002;
+ core.rotation.y+=.0025;
+ core.rotation.x+=.0015;
  renderer.render(scene,camera);
 }
 animate();
