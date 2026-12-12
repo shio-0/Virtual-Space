@@ -5,11 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#030713">
-<title>Virtual Space 5.0</title>
+<title>Virtual Space 6.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#030713;color:white;font-family:Arial;overflow:hidden}
 #world{position:fixed;inset:0;touch-action:none}
+canvas{display:block;touch-action:none}
 header{position:fixed;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
 .logo{font-size:15px;letter-spacing:3px;font-weight:bold}
 .logo small{display:block;font-size:9px;color:#7bcfff;margin-top:5px;letter-spacing:2px}
@@ -30,6 +31,7 @@ button:active{background:#3978a8}
 .dock{gap:4px;padding:6px}
 .app{min-width:42px;height:44px}
 .tool{padding:0 8px}
+.hint{font-size:9px}
 }
 </style>
 </head>
@@ -40,7 +42,7 @@ button:active{background:#3978a8}
 <header>
  <div class="logo">
   VIRTUAL SPACE
-  <small>PERSONAL SPATIAL ENVIRONMENT</small>
+  <small>SPATIAL ENVIRONMENT · 6.0</small>
  </div>
  <div class="status">
   ● SYSTEM ONLINE
@@ -49,7 +51,7 @@ button:active{background:#3978a8}
 </header>
 
 <div id="info">DESKTOP · NO WINDOW SELECTED</div>
-<div class="hint">DRAG WINDOWS TO MOVE · SELECT APPS FROM THE DOCK</div>
+<div class="hint">ONE FINGER: MOVE · TWO FINGERS: RESIZE</div>
 <div id="toast"></div>
 
 <div class="dock-wrap">
@@ -62,8 +64,8 @@ button:active{background:#3978a8}
   <button class="app" onclick="openApp('settings')">⚙<span>SETTINGS</span></button>
   <div class="tools">
    <button class="tool" onclick="rotatePanel()">↻</button>
-   <button class="tool" onclick="resizePanel(1.12)">A+</button>
-   <button class="tool" onclick="resizePanel(.89)">A−</button>
+   <button class="tool" onclick="resizePanel(1.15)">＋</button>
+   <button class="tool" onclick="resizePanel(.87)">−</button>
    <button class="tool" onclick="removePanel()">×</button>
    <button class="tool" onclick="toggleFullscreen()">⛶</button>
   </div>
@@ -92,7 +94,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0x9acaff,1.6));
+scene.add(new THREE.AmbientLight(0x9acaff,1.5));
 
 const light=new THREE.PointLight(0x269fff,48,55);
 light.position.set(0,5,5);
@@ -109,26 +111,14 @@ scene.add(grid);
 const starGeo=new THREE.BufferGeometry();
 const stars=[];
 for(let i=0;i<1700;i++){
- stars.push(
-  (Math.random()-.5)*120,
-  (Math.random()-.5)*75,
-  (Math.random()-.5)*100
- );
+ stars.push((Math.random()-.5)*120,(Math.random()-.5)*75,(Math.random()-.5)*100);
 }
 starGeo.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
-scene.add(new THREE.Points(
- starGeo,
- new THREE.PointsMaterial({color:0x9acfff,size:.075})
-));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9acfff,size:.075})));
 
 const core=new THREE.Mesh(
  new THREE.IcosahedronGeometry(1.05,2),
- new THREE.MeshBasicMaterial({
-  color:0x168bce,
-  wireframe:true,
-  transparent:true,
-  opacity:.55
- })
+ new THREE.MeshBasicMaterial({color:0x168bce,wireframe:true,transparent:true,opacity:.55})
 );
 core.position.set(0,-.2,-7);
 scene.add(core);
@@ -136,13 +126,17 @@ scene.add(core);
 let panels=[];
 let selected=null;
 let counter=0;
-let dragging=false;
 
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 const dragPlane=new THREE.Plane();
 const intersection=new THREE.Vector3();
 const offset=new THREE.Vector3();
+
+const pointers=new Map();
+let dragging=false;
+let pinchDistance=0;
+let pinchScale=1;
 
 function roundedRect(c,x,y,w,h,r){
  c.beginPath();
@@ -161,8 +155,8 @@ function createTexture(kind,title,subtitle){
  const c=canvas.getContext('2d');
 
  const gradient=c.createLinearGradient(0,0,900,560);
- gradient.addColorStop(0,'rgba(20,48,78,.96)');
- gradient.addColorStop(1,'rgba(5,18,39,.93)');
+ gradient.addColorStop(0,'rgba(20,48,78,.97)');
+ gradient.addColorStop(1,'rgba(5,18,39,.95)');
 
  c.fillStyle=gradient;
  roundedRect(c,5,5,890,550,30);
@@ -194,9 +188,8 @@ function createTexture(kind,title,subtitle){
   const cards=[
    ['SPATIAL DESKTOP','Your space is ready'],
    ['QUICK ACCESS','Open apps from the dock'],
-   ['INTERACTION','Drag · Select · Resize']
+   ['INTERACTION','Move · Pinch · Resize']
   ];
-
   cards.forEach((v,i)=>{
    const x=42+i*270;
    c.fillStyle='rgba(49,111,157,.27)';
@@ -276,7 +269,7 @@ function createTexture(kind,title,subtitle){
 
  c.fillStyle='rgba(135,205,255,.65)';
  c.font='17px Arial';
- c.fillText('VIRTUAL SPACE 5.0',42,525);
+ c.fillText('VIRTUAL SPACE 6.0',42,525);
 
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
@@ -288,17 +281,15 @@ function notify(message){
  el.textContent=message;
  el.style.opacity='1';
  clearTimeout(notify.timer);
- notify.timer=setTimeout(()=>el.style.opacity='0',1800);
+ notify.timer=setTimeout(()=>el.style.opacity='0',1700);
 }
 
 function selectPanel(group){
  selected=group;
-
  panels.forEach(p=>{
   p.userData.material.opacity=p===group?1:.76;
   p.userData.edge.material.opacity=p===group?1:.45;
  });
-
  document.getElementById('info').textContent=
  group?'DESKTOP · SELECTED: '+group.userData.title.toUpperCase():
  'DESKTOP · NO WINDOW SELECTED';
@@ -306,30 +297,19 @@ function selectPanel(group){
 
 function makePanel(kind,title,subtitle){
  counter++;
-
  const group=new THREE.Group();
  const texture=createTexture(kind,title,subtitle);
 
  const material=new THREE.MeshBasicMaterial({
-  map:texture,
-  transparent:true,
-  side:THREE.DoubleSide,
-  depthWrite:false
+  map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false
  });
 
- const plane=new THREE.Mesh(
-  new THREE.PlaneGeometry(4.4,2.75),
-  material
- );
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.75),material);
  group.add(plane);
 
  const edge=new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.PlaneGeometry(4.43,2.78)),
-  new THREE.LineBasicMaterial({
-   color:0x6edaff,
-   transparent:true,
-   opacity:.65
-  })
+  new THREE.LineBasicMaterial({color:0x6edaff,transparent:true,opacity:.65})
  );
  edge.position.z=.012;
  group.add(edge);
@@ -344,15 +324,7 @@ function makePanel(kind,title,subtitle){
   -2.5-Math.random()*1.8
  );
 
- group.userData={
-  texture,
-  material,
-  plane,
-  edge,
-  title,
-  kind
- };
-
+ group.userData={texture,material,plane,edge,title,kind};
  scene.add(group);
  panels.push(group);
  selectPanel(group);
@@ -380,20 +352,16 @@ function openApp(kind){
   settings:['System Settings','Customize your environment']
  };
 
- if(apps[kind]){
-  makePanel(kind,apps[kind][0],apps[kind][1]);
- }
+ if(apps[kind])makePanel(kind,apps[kind][0],apps[kind][1]);
 }
 
 function removePanel(){
  if(!selected)return;
-
  scene.remove(selected);
  selected.userData.texture.dispose();
  selected.userData.material.dispose();
  selected.userData.edge.geometry.dispose();
  selected.userData.edge.material.dispose();
-
  panels=panels.filter(p=>p!==selected);
  selectPanel(null);
  notify('Window closed');
@@ -409,6 +377,7 @@ function rotatePanel(){
 function resizePanel(factor){
  if(selected){
   selected.scale.multiplyScalar(factor);
+  selected.scale.clampScalar(.45,2.5);
   notify('Window resized');
  }
 }
@@ -419,37 +388,69 @@ function setPointer(e){
  pointer.y=-((e.clientY-r.top)/r.height)*2+1;
 }
 
+function distanceBetweenTwoPointers(){
+ const pts=[...pointers.values()];
+ if(pts.length<2)return 0;
+ return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+}
+
 renderer.domElement.addEventListener('pointerdown',e=>{
- setPointer(e);
- raycaster.setFromCamera(pointer,camera);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 
- const hits=raycaster.intersectObjects(
-  panels.map(p=>p.userData.plane),
-  false
- );
+ try{renderer.domElement.setPointerCapture(e.pointerId)}catch(err){}
 
- if(!hits.length){
-  selectPanel(null);
-  return;
+ if(pointers.size===1){
+  setPointer(e);
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObjects(
+   panels.map(p=>p.userData.plane),false
+  );
+
+  if(!hits.length){
+   selectPanel(null);
+   dragging=false;
+   return;
+  }
+
+  const group=hits[0].object.parent;
+  selectPanel(group);
+  dragging=true;
+
+  dragPlane.setFromNormalAndCoplanarPoint(
+   camera.getWorldDirection(new THREE.Vector3()).negate(),
+   group.position
+  );
+
+  if(raycaster.ray.intersectPlane(dragPlane,intersection)){
+   offset.copy(group.position).sub(intersection);
+  }
  }
 
- const group=hits[0].object.parent;
- selectPanel(group);
- dragging=true;
-
- dragPlane.setFromNormalAndCoplanarPoint(
-  camera.getWorldDirection(new THREE.Vector3()).negate(),
-  group.position
- );
-
- if(raycaster.ray.intersectPlane(dragPlane,intersection)){
-  offset.copy(group.position).sub(intersection);
+ if(pointers.size===2 && selected){
+  dragging=false;
+  pinchDistance=distanceBetweenTwoPointers();
+  pinchScale=selected.scale.x;
+  notify('Pinch to resize');
  }
-
- renderer.domElement.setPointerCapture(e.pointerId);
 });
 
 renderer.domElement.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(pointers.size>=2 && selected){
+  const currentDistance=distanceBetweenTwoPointers();
+
+  if(pinchDistance>0){
+   const factor=currentDistance/pinchDistance;
+   const newScale=THREE.MathUtils.clamp(pinchScale*factor,.45,2.5);
+   selected.scale.setScalar(newScale);
+  }
+  return;
+ }
+
  if(!dragging||!selected)return;
 
  setPointer(e);
@@ -460,8 +461,21 @@ renderer.domElement.addEventListener('pointermove',e=>{
  }
 });
 
-renderer.domElement.addEventListener('pointerup',()=>dragging=false);
-renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+function endPointer(e){
+ pointers.delete(e.pointerId);
+ if(pointers.size<2)pinchDistance=0;
+ if(pointers.size===0)dragging=false;
+ else dragging=false;
+}
+
+renderer.domElement.addEventListener('pointerup',endPointer);
+renderer.domElement.addEventListener('pointercancel',endPointer);
+renderer.domElement.addEventListener('lostpointercapture',endPointer);
+
+renderer.domElement.addEventListener('wheel',e=>{
+ if(!selected)return;
+ resizePanel(e.deltaY<0?1.06:.94);
+},{passive:true});
 
 window.openApp=openApp;
 window.rotatePanel=rotatePanel;
@@ -483,11 +497,9 @@ window.toggleFullscreen=async function(){
 function updateClock(){
  document.getElementById('clock').textContent=
  new Date().toLocaleTimeString([],{
-  hour:'2-digit',
-  minute:'2-digit'
+  hour:'2-digit',minute:'2-digit'
  });
 }
-
 updateClock();
 setInterval(updateClock,1000);
 
