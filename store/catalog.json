@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "apps": [
+    {
+      "id": "itch-games",
+      "name": "itch.io Games",
+      "icon": "🕹️",
+      "category": "ترفيه",
+      "desc": "اكتشف ألعاباً مستقلة تعمل عبر الويب.",
+      "url": "https://itch.io/games",
+      "version": "1.0",
+      "publisher": "itch.io"
+    },
+    {
+      "id": "radio-garden",
+      "name": "Radio Garden",
+      "icon": "📻",
+      "category": "وسائط",
+      "desc": "استمع إلى محطات إذاعية حول العالم.",
+      "url": "https://radio.garden/",
+      "version": "1.0",
+      "publisher": "Radio Garden"
+    },
+    {
+      "id": "poki-games",
+      "name": "Poki",
+      "icon": "🎮",
+      "category": "ترفيه",
+      "desc": "ألعاب متصفح متنوعة.",
+      "url": "https://poki.com/",
+      "version": "1.0",
+      "publisher": "Poki"
+    },
+    {
+      "id": "wikipedia-ar",
+      "name": "ويكيبيديا العربية",
+      "icon": "📚",
+      "category": "تعليم",
+      "desc": "موسوعة عربية مفتوحة.",
+      "url": "https://ar.wikipedia.org/",
+      "version": "1.0",
+      "publisher": "Wikimedia"
+    },
+    {
+      "id": "photopea-editor",
+      "name": "Photopea",
+      "icon": "🎨",
+      "category": "إبداع",
+      "desc": "تحرير الصور من المتصفح.",
+      "url": "https://www.photopea.com/",
+      "version": "1.0",
+      "publisher": "Photopea"
+    }
+  ]
+}
